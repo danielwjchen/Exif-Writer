@@ -38,10 +38,32 @@ struct ExifWriter: ParsableCommand {
     return CGImageDestinationFinalize(destination) ? (destinationData as Data) : nil
   }
 
+  private func hasBeenProcessed(data: Data) -> Bool {
+    guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
+
+    // 1. Fetch properties
+    guard let metadata = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+      let exif = metadata[kCGImagePropertyExifDictionary as String] as? [String: Any]
+    else {
+      return false
+    }
+
+    // 2. Check for your specific signature
+    if let comment = exif[kCGImagePropertyExifUserComment as String] as? String {
+      return comment == appSignature
+    }
+
+    return false
+  }
+
   func run() throws {
     let inputURL = URL(fileURLWithPath: input)
     let outputURL = URL(fileURLWithPath: output)
     let imageData = try Data(contentsOf: inputURL)
+    if hasBeenProcessed(data: imageData) {
+      print("This image has already been processed. Skipping.")
+      return
+    }
     if let signedData = signImage(data: imageData) {
       try signedData.write(to: outputURL, options: .atomic)
       print("Image signed and saved to \(outputURL.path)")
