@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:ExifWriter}",
+            "name": "Debug ExifWriter",
+            "target": "ExifWriter",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug ExifWriter"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:ExifWriter}",
+            "name": "Release ExifWriter",
+            "target": "ExifWriter",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release ExifWriter"
+        }
+    ]
+}
